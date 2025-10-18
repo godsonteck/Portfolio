@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Post - Social Media App{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="card-title text-center mb-4">Create New Post</h2>
+
+                <!-- Post Type Selection -->
+                <div class="mb-3">
+                    <label class="form-label">Post Type</label>
+                    <div class="btn-group w-100" role="group">
+                        <input type="radio" class="btn-check" name="post_type" id="post" value="post" checked>
+                        <label class="btn btn-outline-primary" for="post">Regular Post</label>
+                        <input type="radio" class="btn-check" name="post_type" id="poll" value="poll">
+                        <label class="btn btn-outline-primary" for="poll">Poll</label>
+                    </div>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" id="postForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form.content.id_for_label }}" class="form-label">What's on your mind?</label>
+                        {{ form.content }}
+                        {% if form.content.errors %}
+                            <div class="text-danger">
+                                {% for error in form.content.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Poll Options (hidden by default) -->
+                    <div id="pollOptions" style="display: none;">
+                        <div class="mb-3">
+                            <label class="form-label">Poll Options</label>
+                            <textarea name="options" class="form-control" rows="4" placeholder="Enter options, one per line"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Poll Expiration (optional)</label>
+                            <input type="datetime-local" name="expires_at" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.image.id_for_label }}" class="form-label">Add an image (optional)</label>
+                        {{ form.image }}
+                        {% if form.image.errors %}
+                            <div class="text-danger">
+                                {% for error in form.image.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Post</button>
+                    </div>
+                </form>
+                <div class="text-center mt-3">
+                    <a href="{% url 'home' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const postTypeRadios = document.querySelectorAll('input[name="post_type"]');
+    const pollOptions = document.getElementById('pollOptions');
+
+    postTypeRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.value === 'poll') {
+                pollOptions.style.display = 'block';
+            } else {
+                pollOptions.style.display = 'none';
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

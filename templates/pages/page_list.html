@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Pages - Social Media App{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Pages</h2>
+            <a href="{% url 'create_page' %}" class="btn btn-primary">Create Page</a>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="mb-4">
+            <form method="get" class="d-flex">
+                <input type="text" name="q" class="form-control me-2" placeholder="Search pages..." value="{{ search_query }}">
+                <button type="submit" class="btn btn-outline-primary">Search</button>
+            </form>
+        </div>
+
+        <div class="row">
+            {% for page in pages %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        {% if page.cover_image %}
+                            <img src="{{ page.cover_image.url }}" class="card-img-top" alt="{{ page.name }}" style="height: 150px; object-fit: cover;">
+                        {% else %}
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 150px;">
+                                <i class="fas fa-flag fa-3x text-muted"></i>
+                            </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="{% url 'page_detail' page.pk %}" class="text-decoration-none">{{ page.name }}</a>
+                                {% if page.is_verified %}
+                                    <i class="fas fa-check-circle text-primary" title="Verified"></i>
+                                {% endif %}
+                            </h5>
+                            <p class="card-text text-muted">{{ page.description|truncatechars:100 }}</p>
+                            <p class="card-text small text-muted">
+                                Created by {{ page.created_by.username }} • {{ page.created_at|timesince }} ago
+                            </p>
+                        </div>
+                        <div class="card-footer">
+                            <a href="{% url 'page_detail' page.pk %}" class="btn btn-primary btn-sm">View Page</a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <p>No pages found. <a href="{% url 'create_page' %}">Create the first page!</a></p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

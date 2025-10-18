@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Results - Social Media App{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Search Results</h2>
+            <a href="{% url 'home' %}" class="btn btn-outline-primary">Back to Home</a>
+        </div>
+
+        <!-- Search Form -->
+        <div class="mb-4">
+            <form method="get" class="d-flex">
+                <input type="text" name="q" class="form-control me-2" placeholder="Search..." value="{{ query }}" autofocus>
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+        </div>
+
+        {% if query %}
+            <!-- Users -->
+            {% if results.users %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Users</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for user in results.users %}
+                                <div class="col-md-6 col-lg-4 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        {% if user.profile_picture %}
+                                            <img src="{{ user.profile_picture.url }}" class="rounded-circle me-3" width="50" height="50" alt="{{ user.username }}">
+                                        {% else %}
+                                            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                                <i class="fas fa-user text-muted"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div>
+                                            <h6 class="mb-1">
+                                                <a href="{% url 'profile' user.username %}" class="text-decoration-none">{{ user.username }}</a>
+                                            </h6>
+                                            <small class="text-muted">{{ user.get_full_name }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Groups -->
+            {% if results.groups %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Groups</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for group in results.groups %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">
+                                                <a href="{% url 'group_detail' group.pk %}" class="text-decoration-none">{{ group.name }}</a>
+                                            </h6>
+                                            <p class="mb-1 text-muted">{{ group.description|truncatechars:100 }}</p>
+                                            <small class="text-muted">{{ group.members.count }} members</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Events -->
+            {% if results.events %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Events</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for event in results.events %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">
+                                                <a href="{% url 'event_detail' event.pk %}" class="text-decoration-none">{{ event.title }}</a>
+                                            </h6>
+                                            <p class="mb-1 text-muted">{{ event.description|truncatechars:100 }}</p>
+                                            <small class="text-muted">{{ event.start_date|date:"M d, Y H:i" }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Pages -->
+            {% if results.pages %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Pages</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for page in results.pages %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="d-flex align-items-center">
+                                        {% if page.profile_image %}
+                                            <img src="{{ page.profile_image.url }}" class="rounded-circle me-3" width="50" height="50" alt="{{ page.name }}">
+                                        {% else %}
+                                            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                                <i class="fas fa-flag text-muted"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">
+                                                <a href="{% url 'page_detail' page.pk %}" class="text-decoration-none">{{ page.name }}</a>
+                                                {% if page.is_verified %}
+                                                    <i class="fas fa-check-circle text-primary" title="Verified"></i>
+                                                {% endif %}
+                                            </h6>
+                                            <p class="mb-1 text-muted">{{ page.description|truncatechars:100 }}</p>
+                                            <small class="text-muted">{{ page.pagefollower_set.count }} followers</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Products -->
+            {% if results.products %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Products</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            {% for product in results.products %}
+                                <div class="col-md-6 col-lg-4 mb-3">
+                                    <div class="card h-100">
+                                        {% if product.image %}
+                                            <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.title }}" style="height: 150px; object-fit: cover;">
+                                        {% else %}
+                                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 150px;">
+                                                <i class="fas fa-image fa-2x text-muted"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div class="card-body">
+                                            <h6 class="card-title">
+                                                <a href="{% url 'product_detail' product.pk %}" class="text-decoration-none">{{ product.title }}</a>
+                                            </h6>
+                                            <p class="card-text text-primary">${{ product.price }}</p>
+                                            <p class="card-text small text-muted">By {{ product.seller.username }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Posts -->
+            {% if results.posts %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Posts</h5>
+                    </div>
+                    <div class="card-body">
+                        {% for post in results.posts %}
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div>
+                                            <a href="{% url 'profile' post.author.username %}" class="text-decoration-none">
+                                                <strong>{{ post.author.username }}</strong>
+                                            </a>
+                                            <small class="text-muted">{{ post.created_at|timesince }} ago</small>
+                                        </div>
+                                    </div>
+                                    <p class="card-text">{{ post.content|truncatechars:200 }}</p>
+                                    {% if post.image %}
+                                        <img src="{{ post.image.url }}" class="img-fluid rounded mb-2" alt="Post image" style="max-height: 300px;">
+                                    {% endif %}
+                                    <a href="{% url 'post_detail' post.id %}" class="btn btn-sm btn-outline-primary">View Post</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if not results.users and not results.groups and not results.events and not results.pages and not results.products and not results.posts %}
+                <div class="alert alert-info">
+                    <p>No results found for "{{ query }}". Try a different search term.</p>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info">
+                <p>Enter a search term to find users, groups, events, pages, products, and posts.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Reels - Social Media App{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-video"></i> Reels</h2>
+                <a href="{% url 'create_reel' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create Reel
+                </a>
+            </div>
+
+            {% if reels %}
+                <div class="row">
+                    {% for reel in reels %}
+                        <div class="col-md-4 mb-4">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <video width="100%" height="200" controls>
+                                        <source src="{{ reel.video.url }}" type="video/mp4">
+                                        Your browser does not support the video tag.
+                                    </video>
+                                    <h6 class="mt-2">{{ reel.author.username }}</h6>
+                                    <p class="text-muted small">{{ reel.caption|truncatechars:50 }}</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span><i class="fas fa-heart"></i> {{ reel.likes.count }}</span>
+                                        <span><i class="fas fa-eye"></i> {{ reel.views }}</span>
+                                    </div>
+                                    <a href="{% url 'reel_detail' reel.pk %}" class="btn btn-sm btn-outline-primary mt-2">View</a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center mt-5">
+                    <i class="fas fa-video fa-3x text-muted mb-3"></i>
+                    <h4>No reels yet</h4>
+                    <p>Be the first to create a reel!</p>
+                    <a href="{% url 'create_reel' %}" class="btn btn-primary">Create First Reel</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

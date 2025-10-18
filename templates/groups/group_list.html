@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Groups - Social Media App{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-users"></i> Groups</h2>
+                <a href="{% url 'create_group' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create Group
+                </a>
+            </div>
+
+            {% if groups %}
+                <div class="row">
+                    {% for group in groups %}
+                        <div class="col-md-6 mb-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ group.name }}</h5>
+                                    <p class="card-text">{{ group.description|truncatechars:100 }}</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        {{ group.groupmembership_set.count }} members
+                                        {% if group.is_private %}
+                                                <i class="fas fa-lock"></i> Private
+                                            {% else %}
+                                                <i class="fas fa-globe"></i> Public
+                                            {% endif %}
+                                        </small>
+                                        <a href="{% url 'group_detail' group.pk %}" class="btn btn-sm btn-outline-primary">View Group</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center mt-5">
+                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                    <h4>No groups yet</h4>
+                    <p>Be the first to create a group!</p>
+                    <a href="{% url 'create_group' %}" class="btn btn-primary">Create First Group</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

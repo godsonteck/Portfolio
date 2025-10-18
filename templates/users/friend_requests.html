@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Friend Requests - Social Media App{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Friend Requests</h5>
+            </div>
+            <div class="card-body">
+                {% for request in received_requests %}
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="flex-shrink-0">
+                            {% if request.from_user.profile_picture %}
+                                <img src="{{ request.from_user.profile_picture.url }}" class="rounded-circle" width="50" height="50" alt="Profile picture">
+                            {% else %}
+                                <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                    <i class="fas fa-user text-white"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <a href="{% url 'profile' request.from_user.username %}" class="text-decoration-none">
+                                <strong>{{ request.from_user.username }}</strong>
+                            </a>
+                            <p class="mb-0 text-muted small">Sent {{ request.created_at|timesince }} ago</p>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <a href="{% url 'accept_friend_request' request.id %}" class="btn btn-success btn-sm me-2">Accept</a>
+                            <a href="{% url 'decline_friend_request' request.id %}" class="btn btn-outline-secondary btn-sm">Decline</a>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-muted">No pending friend requests.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

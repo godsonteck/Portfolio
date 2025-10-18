@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}Post Detail - Social Media App{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card post-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <a href="{% url 'profile' post.author.username %}" class="text-decoration-none">
+                            <strong>{{ post.author.username }}</strong>
+                        </a>
+                        <small class="text-muted">{{ post.created_at|timesince }} ago</small>
+                    </div>
+                    {% if user == post.author %}
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-ellipsis-h"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'delete_post' post.id %}">Delete Post</a></li>
+                            </ul>
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% if post.content %}
+                    <p class="card-text">{{ post.content }}</p>
+                {% endif %}
+
+                {% if post.image %}
+                    <img src="{{ post.image.url }}" class="img-fluid rounded mb-3" alt="Post image">
+                {% endif %}
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <div class="dropdown">
+                            <button class="btn btn-sm reaction-btn {% if post.user_reaction %}reacted{% endif %}"
+                                    type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {% if post.user_reaction %}
+                                    {{ post.user_reaction.emoji }}
+                                {% else %}
+                                    <i class="fas fa-heart"></i>
+                                {% endif %}
+                                <span id="reactions-{{ post.id }}">{{ post.reactions_count }}</span>
+                            </button>
+                            <ul class="dropdown-menu reaction-menu">
+                                <li><button class="dropdown-item reaction-option" data-reaction="like" data-post-id="{{ post.id }}">
+                                    👍 Like
+                                </button></li>
+                                <li><button class="dropdown-item reaction-option" data-reaction="love" data-post-id="{{ post.id }}">
+                                    ❤️ Love
+                                </button></li>
+                                <li><button class="dropdown-item reaction-option" data-reaction="laugh" data-post-id="{{ post.id }}">
+                                    😂 Laugh
+                                </button></li>
+                                <li><button class="dropdown-item reaction-option" data-reaction="angry" data-post-id="{{ post.id }}">
+                                    😠 Angry
+                                </button></li>
+                                <li><button class="dropdown-item reaction-option" data-reaction="sad" data-post-id="{{ post.id }}">
+                                    😢 Sad
+                                </button></li>
+                                <li><button class="dropdown-item reaction-option" data-reaction="wow" data-post-id="{{ post.id }}">
+                                    😮 Wow
+                                </button></li>
+                            </ul>
+                        </div>
+                        <span class="ms-2 text-muted">{{ post.comments.count }} comments</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5 class="card-title">Comments</h5>
+                {% for comment in comments %}
+                    <div class="d-flex mb-3">
+                        <div class="flex-shrink-0">
+                            {% if comment.author.profile_picture %}
+                                <img src="{{ comment.author.profile_picture.url }}" class="rounded-circle" width="40" height="40" alt="Profile picture">
+                            {% else %}
+                                <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-user text-white"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="bg-light p-3 rounded">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <a href="{% url 'profile' comment.author.username %}" class="text-decoration-none">
+                                        <strong>{{ comment.author.username }}</strong>
+                                    </a>
+                                    <small class="text-muted">{{ comment.created_at|timesince }} ago</small>
+                                </div>
+                                <p class="mb-0">{{ comment.content }}</p>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-muted">No comments yet. Be the first to comment!</p>
+                {% endfor %}
+
+                <div class="mt-4">
+                    <h6>Add a Comment</h6>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            {{ form.content }}
+                        </div>
+                        <button type="submit" class="btn btn-primary">Post Comment</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function reactPost(postId, reactionType) {
+    const formData = new FormData();
+    formData.append('reaction_type', reactionType);
+
+    fetch('/post/' + postId + '/react/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        const reactionBtn = document.querySelector(`.reaction-btn[data-bs-toggle="dropdown"]`);
+        const reactionCount = document.getElementById('reactions-' + postId);
+
+        if (reactionCount) {
+            reactionCount.textContent = data.reactions_count;
+        }
+
+        if (data.reacted) {
+            reactionBtn.innerHTML = getEmoji(reactionType) + ' <span id="reactions-' + postId + '">' + data.reactions_count + '</span>';
+            reactionBtn.classList.add('reacted');
+        } else {
+            reactionBtn.innerHTML = '<i class="fas fa-heart"></i> <span id="reactions-' + postId + '">' + data.reactions_count + '</span>';
+            reactionBtn.classList.remove('reacted');
+        }
+    });
+}
+
+function getEmoji(reactionType) {
+    const emojis = {
+        'like': '👍',
+        'love': '❤️',
+        'laugh': '😂',
+        'angry': '😠',
+        'sad': '😢',
+        'wow': '😮'
+    };
+    return emojis[reactionType] || '👍';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle reaction options
+    document.addEventListener('click', function(e) {
+        var reactionBtn = e.target.closest('.reaction-option');
+        if (reactionBtn) {
+            var reactionType = reactionBtn.getAttribute('data-reaction');
+            var postId = reactionBtn.getAttribute('data-post-id');
+            reactPost(postId, reactionType);
+        }
+    });
+});
+</script>
+{% endblock %}

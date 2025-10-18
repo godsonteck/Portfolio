@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Chat with {{ other_user.username }} - Social Media App{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Conversations</h5>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for conversation in conversations %}
+                    <a href="{% url 'conversation' conversation.other_user.username %}" class="list-group-item list-group-item-action {% if conversation.other_user == other_user %}active{% endif %}">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                                {% if conversation.other_user.profile_picture %}
+                                    <img src="{{ conversation.other_user.profile_picture.url }}" class="rounded-circle" width="40" height="40" alt="Profile picture">
+                                {% else %}
+                                    <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <i class="fas fa-user text-white"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <strong>{{ conversation.other_user.username }}</strong>
+                                    <small class="text-muted">{{ conversation.last_message.created_at|timesince }}</small>
+                                </div>
+                                <p class="mb-0 text-muted small">{{ conversation.last_message.content|truncatechars:50 }}</p>
+                            </div>
+                        </div>
+                    </a>
+                {% empty %}
+                    <div class="list-group-item">
+                        <p class="text-muted mb-0">No conversations yet.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex align-items-center">
+                <div class="flex-shrink-0">
+                    {% if other_user.profile_picture %}
+                        <img src="{{ other_user.profile_picture.url }}" class="rounded-circle" width="40" height="40" alt="Profile picture">
+                    {% else %}
+                        <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                            <i class="fas fa-user text-white"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <h5 class="mb-0">{{ other_user.username }}</h5>
+                </div>
+            </div>
+            <div class="card-body" id="messages-container" style="height: 400px; overflow-y: auto;">
+                {% for message in messages %}
+                    <div class="d-flex mb-3 {% if message.sender == user %}justify-content-end{% endif %}">
+                        <div class="flex-shrink-0">
+                            {% if message.sender.profile_picture %}
+                                <img src="{{ message.sender.profile_picture.url }}" class="rounded-circle" width="32" height="32" alt="Profile picture">
+                            {% else %}
+                                <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                    <i class="fas fa-user text-white"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <div class="bg-{% if message.sender == user %}primary{% else %}light{% endif %} p-3 rounded">
+                                <p class="mb-1">{{ message.content }}</p>
+                                <small class="text-{% if message.sender == user %}light{% else %}muted{% endif %}">{{ message.created_at|timesince }} ago</small>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="text-center text-muted">
+                        <p>No messages yet. Start the conversation!</p>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="card-footer">
+                <form method="post" id="message-form">
+                    {% csrf_token %}
+                    <div class="input-group">
+                        {{ form.content }}
+                        <button type="submit" class="btn btn-primary">Send</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('messages-container').scrollTop = document.getElementById('messages-container').scrollHeight;
+
+document.getElementById('message-form').addEventListener('submit', function(e) {
+    setTimeout(function() {
+        document.getElementById('messages-container').scrollTop = document.getElementById('messages-container').scrollHeight;
+    }, 100);
+});
+</script>
+{% endblock %}

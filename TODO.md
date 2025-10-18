@@ -1,0 +1,34 @@
+- [x] Implement Friends System
+  - [x] Add FriendRequest model to users/models.py
+  - [x] Add friend-related views to users/views.py (send_request, accept_request, decline_request, friend_list)
+  - [x] Add friend URLs to users/urls.py
+  - [x] Create friend forms in users/forms.py
+  - [x] Create friend templates (friend_list.html, friend_requests.html)
+  - [x] Update user profile to show friends
+- [x] Implement User Settings Page
+  - [x] Add settings view to users/views.py
+  - [x] Add settings URL to users/urls.py
+  - [x] Create settings form in users/forms.py
+  - [x] Create settings template (settings.html)
+  - [x] Update base.html navigation for settings
+- [x] Implement Marketplace
+  - [x] Add product models to marketplace/models.py (Product, Category, etc.)
+  - [x] Add marketplace views to marketplace/views.py (product_list, product_detail, create_product, etc.)
+  - [x] Add marketplace URLs to marketplace/urls.py
+  - [x] Create marketplace forms in marketplace/forms.py
+  - [x] Create marketplace templates (product_list.html, product_detail.html, create_product.html)
+  - [x] Update base.html navigation for marketplace
+- [x] Implement Pages
+  - [x] Add page models to pages/models.py (Page, PagePost, etc.)
+  - [x] Add pages views to pages/views.py (page_list, page_detail, create_page, etc.)
+  - [x] Add pages URLs to pages/urls.py
+  - [x] Create pages forms in pages/forms.py
+  - [x] Create pages templates (page_list.html, page_detail.html, create_page.html)
+  - [x] Update base.html navigation for pages
+- [x] Implement Global Search
+  - [x] Add search view to posts/views.py or create new search app
+  - [x] Add search URL to socialmedia/urls.py
+  - [x] Create search template (search.html)
+  - [x] Update base.html with search bar
+- [x] Run migrations for new models
+- [x] Test all new features

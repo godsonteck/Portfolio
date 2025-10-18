@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Events - Social Media App{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-calendar"></i> Events</h2>
+                <a href="{% url 'create_event' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create Event
+                </a>
+            </div>
+
+            {% if events %}
+                <div class="row">
+                    {% for event in events %}
+                        <div class="col-md-6 mb-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ event.title }}</h5>
+                                    <p class="card-text">{{ event.description|truncatechars:100 }}</p>
+                                    <div class="mb-2">
+                                        <small class="text-muted">
+                                            <i class="fas fa-calendar"></i> {{ event.start_date|date:"M d, Y" }} at {{ event.start_date|time:"H:i" }}<br>
+                                            <i class="fas fa-map-marker-alt"></i> {{ event.location }}
+                                        </small>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            {{ event.attendee_count }} attending
+                                            {% if event.is_private %}
+                                                <i class="fas fa-lock"></i> Private
+                                            {% else %}
+                                                <i class="fas fa-globe"></i> Public
+                                            {% endif %}
+                                        </small>
+                                        <a href="{% url 'event_detail' event.pk %}" class="btn btn-sm btn-outline-primary">View Event</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center mt-5">
+                    <i class="fas fa-calendar fa-3x text-muted mb-3"></i>
+                    <h4>No events yet</h4>
+                    <p>Be the first to create an event!</p>
+                    <a href="{% url 'create_event' %}" class="btn btn-primary">Create First Event</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

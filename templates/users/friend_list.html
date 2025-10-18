@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}My Friends - Social Media App{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">My Friends</h5>
+            </div>
+            <div class="card-body">
+                {% for friend in friends %}
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="flex-shrink-0">
+                            {% if friend.profile_picture %}
+                                <img src="{{ friend.profile_picture.url }}" class="rounded-circle" width="50" height="50" alt="Profile picture">
+                            {% else %}
+                                <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                    <i class="fas fa-user text-white"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <a href="{% url 'profile' friend.username %}" class="text-decoration-none">
+                                <strong>{{ friend.username }}</strong>
+                            </a>
+                            {% if friend.bio %}
+                                <p class="mb-0 text-muted small">{{ friend.bio|truncatechars:50 }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="flex-shrink-0">
+                            <a href="{% url 'conversation' friend.username %}" class="btn btn-outline-primary btn-sm">Message</a>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="text-muted">You don't have any friends yet. Start connecting with people!</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

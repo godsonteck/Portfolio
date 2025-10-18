@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - Social Media App{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h2 class="mb-4">Notifications</h2>
+
+            {% if notifications %}
+                <div class="list-group">
+                    {% for notification in notifications %}
+                        <div class="list-group-item {% if not notification.is_read %}list-group-item-light{% endif %}">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    {% if notification.from_user.profile_picture %}
+                                        <img src="{{ notification.from_user.profile_picture.url }}" class="rounded-circle" width="40" height="40" alt="Profile picture">
+                                    {% else %}
+                                        <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                            <i class="fas fa-user text-white"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            {% if notification.notification_type == 'like' %}
+                                                <strong>{{ notification.from_user.username }}</strong> liked your <a href="{% url 'post_detail' notification.post.id %}">post</a>.
+                                            {% elif notification.notification_type == 'comment' %}
+                                                <strong>{{ notification.from_user.username }}</strong> commented on your <a href="{% url 'post_detail' notification.post.id %}">post</a>.
+                                            {% elif notification.notification_type == 'follow' %}
+                                                <strong>{{ notification.from_user.username }}</strong> started following you.
+                                            {% elif notification.notification_type == 'message' %}
+                                                <strong>{{ notification.from_user.username }}</strong> sent you a <a href="{% url 'conversation' notification.from_user.username %}">message</a>.
+                                            {% endif %}
+                                            <br>
+                                            <small class="text-muted">{{ notification.created_at|timesince }} ago</small>
+                                        </div>
+                                        {% if not notification.is_read %}
+                                            <span class="badge bg-primary">New</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center">
+                    <i class="fas fa-bell fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">No notifications yet</h4>
+                    <p class="text-muted">When someone interacts with you, you'll see it here.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
